@@ -36,7 +36,7 @@
         <div class="card-subtitle">STM32WL3x SoC &amp; <span>NUCLEO-WL33CC1</span> board support</div>
         <p>Bring-up of the previously unsupported STM32WL3x SoC family in mainline Zephyr, merged upstream and
           validated on hardware.</p>
-        <div class="card-tags"><i class="fa-solid fa-tags" aria-hidden="true"></i>Zephyr RTOS · STM32WL3x · STM32CubeWL3 HAL/LL · PWM · Watchdog</div>
+        <div class="card-tags"><i class="fa-solid fa-tags" aria-hidden="true"></i>Zephyr RTOS · STM32WL3x · STM32CubeWL3 HAL/LL · PWM · Watchdog · ADC</div>
       </div>
     </div>
 
@@ -71,21 +71,13 @@
         <p>The STM32WL3x is a sub-GHz wireless MCU family, based on an Arm Cortex-M0+. I first worked with it
           during my MSc thesis, using ST's STM32CubeWL HAL. Zephyr had no support for it, so afterwards I brought up
           the SoC family and the NUCLEO-WL33CC1 board in mainline Zephyr. All of the work below is merged
-          upstream.</p>
+          upstream and was validated on hardware with the Zephyr driver test suites.</p>
 
-        <h3>SoC bring-up</h3>
-        <p>The foundation for running Zephyr on the chip at all
-          (<a target="_blank" href="https://github.com/zephyrproject-rtos/zephyr/pull/114483">zephyr #114483</a>):</p>
-        <ul>
-          <li>SoC definitions</li>
-          <li>Clock control</li>
-          <li>GPIO</li>
-          <li>USART</li>
-        </ul>
-
-        <h3>HAL integration</h3>
-        <p>Integrated ST's STM32CubeWL3 HAL/LL drivers into Zephyr's <code>hal_stm32</code> module, which the
-          Zephyr drivers build on
+        <h3>SoC and HAL bring-up</h3>
+        <p>The foundation for running Zephyr on the chip at all: SoC definitions, clock control, GPIO and USART
+          (<a target="_blank" href="https://github.com/zephyrproject-rtos/zephyr/pull/114483">zephyr #114483</a>),
+          on top of ST's STM32CubeWL3 HAL/LL drivers, which I integrated into Zephyr's <code>hal_stm32</code>
+          module
           (<a target="_blank" href="https://github.com/zephyrproject-rtos/hal_stm32/pull/394">hal_stm32 #394</a>).</p>
 
         <h3>Peripheral drivers</h3>
@@ -104,21 +96,16 @@
           The timers needed a fix to the TIM channel definitions in the HAL/LL drivers
           (<a target="_blank" href="https://github.com/zephyrproject-rtos/hal_stm32/pull/414">hal_stm32 #414</a>).</p>
 
-        <h3>Testing</h3>
-        <p>Everything was validated on hardware with the Zephyr driver test suites.</p>
+        <h3>ADC</h3>
+        <p>ADC1 support on the STM32WL3x, enabled on the NUCLEO-WL33CC1 by reusing the STM32WB0 ADC driver
+          (<a target="_blank" href="https://github.com/zephyrproject-rtos/zephyr/pull/120994">zephyr #120994</a>),
+          with a devicetree binding fix split out from it
+          (<a target="_blank" href="https://github.com/zephyrproject-rtos/zephyr/pull/127135">zephyr #127135</a>).
+          Along the way I found that the first temperature-sensor reading after power-up is too low (about 1620 raw
+          instead of about 2470 at 21&nbsp;°C), and documented the workaround: take two samples and discard the first.</p>
 
         <div class="modal-repos">
-          <a target="_blank" href="https://github.com/zephyrproject-rtos/zephyr/pull/114483"><i
-              class="fa-solid fa-code-pull-request" aria-hidden="true"></i> zephyr #114483</a>
-          <a target="_blank" href="https://github.com/zephyrproject-rtos/hal_stm32/pull/394"><i
-              class="fa-solid fa-code-pull-request" aria-hidden="true"></i> hal_stm32 #394</a>
-          <a target="_blank" href="https://github.com/zephyrproject-rtos/zephyr/pull/118648"><i
-              class="fa-solid fa-code-pull-request" aria-hidden="true"></i> zephyr #118648</a>
-          <a target="_blank" href="https://github.com/zephyrproject-rtos/zephyr/pull/120517"><i
-              class="fa-solid fa-code-pull-request" aria-hidden="true"></i> zephyr #120517</a>
-          <a target="_blank" href="https://github.com/zephyrproject-rtos/hal_stm32/pull/414"><i
-              class="fa-solid fa-code-pull-request" aria-hidden="true"></i> hal_stm32 #414</a>
-          <a target="_blank" href="https://github.com/zephyrproject-rtos/zephyr/pulls?q=is%3Apr+author%3AAndersFrandsen"><i
+          <a target="_blank" href="https://github.com/search?q=org%3Azephyrproject-rtos+author%3AAndersFrandsen+is%3Apr+is%3Amerged&amp;type=pullrequests"><i
               class="fa-brands fa-github" aria-hidden="true"></i> All my Zephyr PRs</a>
         </div>
       </article>
